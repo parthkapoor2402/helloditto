@@ -1,0 +1,69 @@
+/* Lead forecast chart section */
+
+/* Spacing from parent `.charts-grid` gap + margin; no extra bottom on section */
+.forecast-section {
+  margin-bottom: 0;
+}
+
+.forecast-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5) var(--space-6);
+}
+
+.forecast-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.forecast-card__title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.forecast-card__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.forecast-card__summary p {
+  margin: 0;
+}
+
+.forecast-card__summary-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.forecast-card__summary-value {
+  margin-left: var(--space-2);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.forecast-card__chart {
+  position: relative;
+  width: 100%;
+  height: min(22rem, 55vw);
+  min-height: 240px;
+}
+
+@media (max-width: 640px) {
+  .forecast-card__summary {
+    text-align: left;
+    width: 100%;
+  }
+}

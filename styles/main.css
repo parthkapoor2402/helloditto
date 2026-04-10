@@ -1,0 +1,18 @@
+/**
+ * Ditto Pulse — entry stylesheet (scaffold).
+ * Tokens, reset, themes, layout, and components live under css/ per architecture;
+ * this file aggregates them for a single <link> in index.html.
+ */
+@import url("../css/reset.css");
+@import url("../css/tokens.css");
+@import url("../css/themes.css");
+@import url("../css/layout.css");
+@import url("../css/components.css");
+/* KPI cards (rules live in css/kpi.css; kept modular, loaded via this entry file). */
+@import url("../css/kpi.css");
+@import url("../css/forecast.css");
+@import url("../css/charts-grid.css");
+@import url("../css/budget.css");
+@import url("../css/campaigns.css");
+@import url("../css/geo.css");
+@import url("../css/gemini.css");

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DittoPulse — insurance marketing analytics: leads, CPL, conversion, revenue, channel budgets, campaign ROAS, and GEO vs paid traffic in one dashboard."
+    />
+    <title>DittoPulse — Insurance Marketing Analytics</title>
+    <script>
+      (function () {
+        try {
+          var k = "ditto-pulse-theme";
+          var t = localStorage.getItem(k);
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+            return;
+          }
+        } catch (e) {
+          /* ignore */
+        }
+        var dark =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute(
+          "data-theme",
+          dark ? "dark" : "light",
+        );
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Primary">
+        <div class="sidebar-brand">DittoPulse</div>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a class="nav-link nav-link--active" href="#">Overview</a>
+          <a class="nav-link" href="#">Lead Forecast</a>
+          <a class="nav-link" href="#">Budget</a>
+          <a class="nav-link" href="#">Campaigns</a>
+          <a class="nav-link" href="#">GEO Strategy</a>
+        </nav>
+      </aside>
+
+      <div class="app-main">
+        <header class="top-header">
+          <div class="top-header__left">
+            <h1 class="page-title">Overview</h1>
+            <p class="page-subtitle">Insurance marketing performance</p>
+          </div>
+          <div class="top-header__actions">
+            <label class="visually-hidden" for="date-range">Date range</label>
+            <select
+              id="date-range"
+              class="select-mock"
+              name="date-range"
+              aria-label="Date range (mock)"
+            >
+              <option>Last 30 days</option>
+              <option>Last 90 days</option>
+              <option>Year to date</option>
+            </select>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              id="theme-toggle"
+              aria-label="Toggle color theme"
+            >
+              Theme
+            </button>
+            <button type="button" class="btn btn--primary" id="ai-insights-btn">
+              AI Insights
+            </button>
+          </div>
+        </header>
+
+        <main class="content" id="main-content">
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <div class="charts-grid">
+            <div class="charts-grid__item">
+              <section
+                id="forecast-section"
+                class="forecast-section"
+                aria-labelledby="forecast-title"
+              >
+                <div class="forecast-card">
+                  <div class="forecast-card__header">
+                    <h2 id="forecast-title" class="forecast-card__title">
+                      Lead Forecast 2025
+                    </h2>
+                    <div class="forecast-card__summary">
+                      <p>
+                        <span class="forecast-card__summary-label">Peak Month:</span>
+                        <span id="forecast-peak-month" class="forecast-card__summary-value">—</span>
+                      </p>
+                      <p>
+                        <span class="forecast-card__summary-label">Avg Monthly Leads:</span>
+                        <span id="forecast-avg-leads" class="forecast-card__summary-value">—</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="forecast-card__chart">
+                    <canvas
+                      id="forecast-chart"
+                      role="img"
+                      aria-label="Lead forecast: actual versus forecast monthly leads"
+                    ></canvas>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="charts-grid__item">
+              <section
+                id="budget-section"
+                class="budget-section"
+                aria-labelledby="budget-title"
+              >
+                <div class="budget-card">
+                  <div class="budget-card__header">
+                    <h2 id="budget-title" class="budget-card__title">
+                      Budget Allocation
+                    </h2>
+                    <p id="budget-summary" class="budget-card__summary"></p>
+                  </div>
+                  <div class="budget-card__chart">
+                    <canvas
+                      id="budget-chart"
+                      role="img"
+                      aria-label="Marketing budget allocation by channel"
+                    ></canvas>
+                  </div>
+                  <div
+                    id="budget-legend"
+                    class="budget-legend"
+                    aria-label="Budget breakdown"
+                  ></div>
+                  <div class="budget-table-wrap">
+                    <table class="budget-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Channel</th>
+                          <th scope="col">Budget</th>
+                          <th scope="col">Leads Generated</th>
+                          <th scope="col">CPL</th>
+                        </tr>
+                      </thead>
+                      <tbody id="budget-table-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <section
+            id="campaigns-section"
+            class="campaigns-section"
+            aria-labelledby="campaigns-title"
+          >
+            <div class="campaigns-card">
+              <div class="campaigns-card__head">
+                <h2 id="campaigns-title" class="campaigns-card__title">
+                  Campaign Performance
+                </h2>
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  id="campaigns-export-csv"
+                >
+                  Export CSV
+                </button>
+              </div>
+              <div
+                class="campaigns-filters"
+                id="campaigns-filters"
+                role="group"
+                aria-label="Filter by campaign status"
+              ></div>
+              <div class="campaigns-table-scroll">
+                <table class="campaigns-table" id="campaigns-table">
+                  <thead id="campaigns-thead"></thead>
+                  <tbody id="campaigns-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="geo-section"
+            class="geo-section"
+            aria-labelledby="geo-title"
+          >
+            <div class="geo-section__grid">
+              <div class="geo-card">
+                <h2 id="geo-title" class="geo-card__title">
+                  GEO vs Paid Traffic
+                </h2>
+                <p class="geo-card__subtitle">
+                  GEO = traffic from AI search (ChatGPT, Perplexity, Gemini).
+                  Paid = Google Ads + Meta combined.
+                </p>
+                <div class="geo-card__chart">
+                  <canvas
+                    id="geo-chart"
+                    role="img"
+                    aria-label="Monthly GEO versus paid traffic, stacked"
+                  ></canvas>
+                </div>
+              </div>
+              <aside
+                class="geo-insights-card"
+                aria-label="GEO insights summary"
+              >
+                <h3 class="geo-insights-card__title">GEO Insights</h3>
+                <ul class="geo-insights-card__list">
+                  <li class="geo-insights-card__item">
+                    <span class="geo-insights-card__label">GEO share (latest month)</span>
+                    <span id="geo-share-latest" class="geo-insights-card__value">—</span>
+                  </li>
+                  <li class="geo-insights-card__item">
+                    <span class="geo-insights-card__label">GEO growth YoY</span>
+                    <span id="geo-growth-yoy" class="geo-insights-card__value">—</span>
+                  </li>
+                  <li class="geo-insights-card__item">
+                    <span class="geo-insights-card__label">Best GEO month</span>
+                    <span id="geo-best-month" class="geo-insights-card__value">—</span>
+                  </li>
+                </ul>
+                <p id="geo-trend" class="geo-insights-card__trend"></p>
+              </aside>
+            </div>
+          </section>
+
+          <section
+            id="ai-insights-section"
+            class="ai-insights-section"
+            aria-labelledby="ai-insights-title"
+            tabindex="-1"
+          >
+            <div class="ai-insights-card">
+              <h2 id="ai-insights-title" class="ai-insights-card__title-main">
+                Gemini AI Recommendations
+              </h2>
+              <p class="ai-insights-card__lead">
+                Enter your Google AI Studio API key to generate tailored
+                recommendations. Your key is used only in this browser session
+                and is not saved.
+              </p>
+              <div class="ai-insights-form">
+                <div class="ai-insights-form__field">
+                  <label class="visually-hidden" for="gemini-api-key"
+                    >Gemini API key</label
+                  >
+                  <input
+                    id="gemini-api-key"
+                    name="gemini-api-key"
+                    type="password"
+                    class="ai-insights-form__input"
+                    placeholder="Enter Gemini API Key"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--primary ai-insights-form__btn"
+                  id="gemini-generate-btn"
+                >
+                  Generate Insights
+                </button>
+              </div>
+              <div
+                id="gemini-insights-skeleton"
+                class="ai-insights-skeleton"
+                aria-busy="false"
+                hidden
+              >
+                <div class="ai-insights-skeleton__card" aria-hidden="true"></div>
+                <div class="ai-insights-skeleton__card" aria-hidden="true"></div>
+                <div class="ai-insights-skeleton__card" aria-hidden="true"></div>
+              </div>
+              <div
+                id="gemini-insights-error"
+                class="ai-insights-error"
+                role="alert"
+                aria-live="polite"
+                hidden
+              ></div>
+              <div
+                id="gemini-insights-cards"
+                class="ai-insights-grid"
+                role="list"
+                hidden
+              ></div>
+              <p class="ai-insights-disclaimer">
+                Powered by Gemini 2.0 Flash (Free Tier)
+              </p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+    <script type="module">
+      import { DASHBOARD_DATA } from "./js/data.js";
+      import { renderKPICards } from "./js/kpi.js";
+      import { renderForecastChart } from "./js/forecast.js";
+      import { renderBudgetChart } from "./js/budget.js";
+      import { renderCampaignTable } from "./js/campaigns.js";
+      import { renderGEOChart } from "./js/geo.js";
+      import { initGeminiInsightsPanel } from "./js/gemini.js";
+
+      renderKPICards(DASHBOARD_DATA);
+      renderForecastChart(DASHBOARD_DATA);
+      renderBudgetChart(DASHBOARD_DATA);
+      renderCampaignTable(DASHBOARD_DATA);
+      renderGEOChart(DASHBOARD_DATA);
+      initGeminiInsightsPanel(DASHBOARD_DATA);
+    </script>
+  </body>
+</html>

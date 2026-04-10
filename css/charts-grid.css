@@ -1,0 +1,23 @@
+/* Two-column chart row: stacks on small viewports */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+}
+
+.charts-grid__item {
+  min-width: 0;
+}
+
+.charts-grid__item > section {
+  height: 100%;
+}
